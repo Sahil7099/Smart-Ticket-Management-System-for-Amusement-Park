@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FunWorld — Ticket Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #EAF7FD;
+      --bg2: #F6FBFE;
+      --surface: #FFFFFF;
+      --surface-2: #F2FAFD;
+      --border: #DCEEF6;
+      --border-hover: #BEE3F0;
+      --accent: #FF6F59;       /* coral — primary CTA */
+      --accent-2: #FFC23C;     /* sun — secondary accent */
+      --accent-3: #2BC48A;     /* leaf — success / open */
+      --gold: #E8A23C;         /* amber — ticket id accent */
+      --purple: #8B6FE0;       /* grape — VIP / quiet */
+      --text: #0F2B3D;         /* ink */
+      --text-muted: #5C7387;
+      --text-dim: #9FB3C0;
+      --radius: 20px;
+      --radius-sm: 14px;
+      --glow: 0 10px 28px rgba(255,111,89,0.28);
+      --glow-gold: 0 10px 28px rgba(255,194,60,0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ════════════════════════════════════════
+       LOGIN / LANDING SCREEN
+    ════════════════════════════════════════ */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .login-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 10% 10%, rgba(255,194,60,0.20) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 60% at 90% 90%, rgba(43,196,138,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 50% at 50% 50%, rgba(139,111,224,0.07) 0%, transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 0;
+      max-width: 960px;
+      width: 100%;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 28px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 40px 90px rgba(15,75,110,0.18);
+      animation: login-appear 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes login-appear {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Left panel — hero / branding */
+    .login-brand {
+      position: relative;
+      padding: 44px 40px 32px;
+      background: linear-gradient(160deg, #2FC2EE 0%, #21B7DC 55%, #1AA0C6 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      font-family: 'Baloo 2', cursive;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 18px;
+    }
+    .brand-logo span { color: var(--accent-2); }
+
+    .brand-tagline {
+      font-family: 'Baloo 2', cursive;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.18;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 12px;
+    }
+    .brand-tagline em { font-style: normal; color: var(--accent-2); }
+
+    .brand-sub {
+      font-size: 14px;
+      line-height: 1.6;
+      opacity: 0.92;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 18px;
+      max-width: 340px;
+    }
+
+    .feature-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 6px;
+    }
+    .feature-chip {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 100px;
+      backdrop-filter: blur(4px);
+    }
+    .feature-chip-icon { font-size: 17px; display: block; margin-bottom: 4px; }
+
+    .hero-illustration {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: auto;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    .ferris-wheel {
+      transform-origin: 0px 0px;
+      animation: spin-wheel 26s linear infinite;
+    }
+    @keyframes spin-wheel { to { transform: rotate(360deg); } }
+    .cloud-drift { animation: drift 9s ease-in-out infinite; }
+    .cloud-drift-2 { animation: drift 11s ease-in-out infinite reverse; }
+    @keyframes drift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+    }
+
+    /* Right panel — sign-in form */
+    .login-form-panel {
+      padding: 44px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .login-title {
+      font-family: 'Baloo 2', cursive;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .login-tabs {
+      display: flex;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+    .login-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .login-tab.active {
+      background: linear-gradient(135deg, var(--accent), #FF8B5C);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255,111,89,0.35);
+    }
+
+    .form-fields { display: flex; flex-direction: column; gap: 13px; }
+    .lf-group { display: flex; flex-direction: column; gap: 6px; }
+    .lf-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .lf-input-wrap { position: relative; }
+    .lf-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .lf-input {
+      width: 100%;
+      padding: 12px 14px 12px 38px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .lf-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255,111,89,0.14);
+    }
+    .lf-input::placeholder { color: var(--text-dim); }
+
+    .lf-forgot {
+      text-align: right;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
+      margin-top: -6px;
+      font-weight: 700;
+      transition: opacity 0.2s;
+    }
+    .lf-forgot:hover { opacity: 0.7; }
+
+    .btn-login {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, var(--accent), #FF8B5C);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255,111,89,0.4);
+      width: 100%;
+      margin-top: 4px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,111,89,0.48); }
+    .btn-login:active { transform: translateY(0); }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .login-divider::before, .login-divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .btn-demo {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-demo:hover { background: #fff; color: var(--text); border-color: var(--border-hover); }
+
+    .login-footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 18px;
+    }
+    .login-footer-note a { color: var(--accent); text-decoration: none; cursor: pointer; font-weight: 700; }
+    .login-footer-note a:hover { text-decoration: underline; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    .login-error {
+      background: rgba(255,111,89,0.1);
+      border: 1px solid rgba(255,111,89,0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #D6553F;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .login-error.show { display: flex; }
+
+    /* ════════════════════════════════════════
+       MAIN APP
+    ════════════════════════════════════════ */
+    #app-screen {
+      display: none;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(255,194,60,0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 85% 110%, rgba(43,196,138,0.14) 0%, transparent 60%),
+        var(--bg2);
+      background-attachment: fixed;
+    }
+    #app-screen.visible { display: block; }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 64px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 16px; }
+
+    .logo {
+      font-family: 'Baloo 2', cursive;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.3px;
+    }
+    .logo span { color: var(--accent); }
+
+    .header-badge {
+      background: rgba(43,196,138,0.12);
+      border: 1px solid rgba(43,196,138,0.3);
+      color: #1E9C6E;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .user-pill:hover { background: #fff; border-color: var(--border-hover); }
+    .user-avatar {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .user-name { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    .btn-logout {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,111,89,0.3);
+      background: rgba(255,111,89,0.08);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { background: rgba(255,111,89,0.16); border-color: rgba(255,111,89,0.5); }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      gap: 4px;
+      padding: 14px 32px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(255,255,255,0.5);
+      border-bottom: 1px solid var(--border);
+    }
+    nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 50px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--glow);
+    }
+    .nav-icon { font-size: 16px; }
+
+    /* ── PAGES ── */
+    .page { display: none; padding: 28px 32px 60px; max-width: 1120px; margin: 0 auto; }
+    .page.active { display: block; animation: fadeUp 0.3s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TYPOGRAPHY ── */
+    .page-title {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 27px;
+      margin-bottom: 22px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(15,75,110,0.06);
+    }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(15,75,110,0.05);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 2px 2px 0 0;
+    }
+    .stat-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15,75,110,0.12); }
+    .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--gold), var(--accent-2)); }
+    .stat-val {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 30px;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .stat-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+
+    /* ── TICKET TYPE GRID ── */
+    .tt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .tt-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .tt-card:hover { background: var(--surface-2); border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,75,110,0.1); }
+    .tt-card.selected {
+      border-color: var(--accent);
+      background: rgba(255,111,89,0.07);
+      box-shadow: 0 0 0 1px var(--accent), var(--glow);
+    }
+    .tt-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 8px; right: 10px;
+      font-size: 11px;
+      background: var(--accent);
+      color: #fff;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+    }
+    .tt-icon { font-size: 34px; margin-bottom: 8px; display: block; }
+    .tt-name { font-size: 13px; font-weight: 800; margin-bottom: 5px; color: var(--text); }
+    .tt-price { font-size: 15px; color: var(--accent); font-weight: 800; }
+
+    /* ── FORM ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 800;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255,111,89,0.14);
+    }
+    input::placeholder { color: var(--text-dim); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #FF8B5C);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(255,111,89,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,111,89,0.45); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-outline:hover { background: var(--surface-2); color: var(--text); }
+    .btn-outline.copied { border-color: #1E9C6E; color: #1E9C6E; background: rgba(30,156,110,0.08); }
+
+    /* ── QR / TICKET PANEL (signature: torn-ticket notches) ── */
+    .ticket-stub { position: relative; }
+    .ticket-stub::before, .ticket-stub::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px; height: 22px;
+      background: var(--bg2);
+      border-radius: 50%;
+      z-index: 2;
+    }
+    .ticket-stub::before { left: -11px; }
+    .ticket-stub::after  { right: -11px; }
+
+    #qr-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      box-shadow: 0 4px 18px rgba(15,75,110,0.06);
+    }
+    #qr-panel img {
+      width: 160px; height: 160px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 10px;
+      margin: 14px auto;
+      display: block;
+      border: 1px solid var(--border);
+    }
+    .ticket-id-box {
+      background: rgba(232,162,60,0.1);
+      border: 1px solid rgba(232,162,60,0.35);
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: 3px;
+      display: inline-block;
+      margin: 8px 0;
+      font-weight: 700;
+    }
+    .qr-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .qr-placeholder-icon {
+      font-size: 48px;
+      opacity: 0.3;
+    }
+
+    .pk-ticket-line {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .email-status {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 50px;
+      padding: 6px 14px;
+      margin-top: 4px;
+    }
+    .email-sent { background: rgba(43,196,138,0.12); color: #1E9C6E; border: 1px solid rgba(43,196,138,0.3); }
+    .email-skip { background: rgba(143,166,176,0.12); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .badge-green  { background: rgba(43,196,138,0.13); color: #1E9C6E; border: 1px solid rgba(43,196,138,0.3); }
+    .badge-red    { background: rgba(255,111,89,0.13); color: #D6553F; border: 1px solid rgba(255,111,89,0.3); }
+    .badge-yellow { background: rgba(232,162,60,0.13); color: #B4791F; border: 1px solid rgba(232,162,60,0.3); }
+    .badge-blue   { background: rgba(31,168,216,0.13); color: #1781A6; border: 1px solid rgba(31,168,216,0.3); }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      padding: 12px 14px;
+      background: var(--surface-2);
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    th:first-child { border-radius: 8px 0 0 8px; }
+    th:last-child  { border-radius: 0 8px 8px 0; }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:hover td { background: var(--surface-2); }
+    .ticket-mono { font-family: 'Courier New', monospace; color: var(--gold); font-size: 12px; letter-spacing: 1px; font-weight: 700; }
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 3px 6px;
+      margin-left: 4px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      vertical-align: middle;
+    }
+    .copy-btn:hover { background: var(--surface-2); color: var(--accent); }
+    .copy-btn.copied { color: #1E9C6E; }
+
+    /* ── RIDES ── */
+    .rides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .ride-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15,75,110,0.05);
+    }
+    .ride-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .ride-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 14px 28px rgba(15,75,110,0.12); }
+    .ride-card:hover::after { opacity: 1; }
+    .ride-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .ride-name { font-size: 15px; font-weight: 800; color: var(--text); }
+    .ride-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; font-weight: 700; }
+    .ride-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+    .ride-footer {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* ── FORECAST ── */
+    .fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .fc-card {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      transition: transform 0.2s;
+    }
+    .fc-card:hover { transform: translateX(3px); }
+    .fc-card.quiet { border-left-color: var(--accent-3); }
+    .fc-date { font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .fc-visitors { font-size: 22px; font-weight: 800; color: var(--accent); font-family: 'Baloo 2', cursive; }
+    .fc-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin: 6px 0 4px;
+    }
+    .fc-reason { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    .ai-tip {
+      background: linear-gradient(135deg, rgba(255,111,89,0.09), rgba(255,194,60,0.08));
+      border: 1px solid rgba(255,111,89,0.22);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+    .ai-tip strong { color: var(--accent); }
+
+    /* ── CHECK-IN ── */
+    .checkin-wrap { max-width: 500px; }
+    .checkin-input-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .checkin-input-wrap input { flex: 1; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* ── MISC ── */
+    canvas { max-width: 100%; border-radius: 10px; }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-muted);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── CHECKIN RESULT ── */
+    .ci-success {
+      background: rgba(43,196,138,0.1);
+      border: 1px solid rgba(43,196,138,0.25);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      color: #1E9C6E;
+      font-weight: 700;
+    }
+    .ci-error {
+      background: rgba(255,111,89,0.1);
+      border: 1px solid rgba(255,111,89,0.25);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      color: #D6553F;
+      font-weight: 700;
+    }
+
+    /* ── BOOK LAYOUT ── */
+    .book-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+
+    /* ── CONFIRM BADGE ── */
+    .confirmed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(43,196,138,0.13);
+      border: 1px solid rgba(43,196,138,0.3);
+      border-radius: 50px;
+      padding: 6px 14px;
+      color: #1E9C6E;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    /* ── WELCOME BANNER ── */
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(255,111,89,0.1), rgba(255,194,60,0.08), rgba(139,111,224,0.06));
+      border: 1px solid rgba(255,111,89,0.18);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.4s ease;
+    }
+    .welcome-text { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+    .welcome-text strong { color: var(--text); font-size: 18px; display: block; margin-bottom: 3px; font-family: 'Baloo 2', cursive; font-weight: 700; }
+    .welcome-emoji { font-size: 40px; }
+
+    /* ── PARKING ADD-ON (in Book Ticket page) ── */
+    .pk-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      margin: 18px 0 6px;
+    }
+    .pk-toggle-row input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .pk-section {
+      display: none;
+      margin-top: 14px;
+      padding: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .pk-zone-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .pk-zone-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pk-zone-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--glow);
+    }
+    .pk-legend { display: flex; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pk-legend-item { font-size: 11.5px; color: var(--text-muted); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .pk-dot { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
+    .pk-dot-free   { background: #fff; border: 1.5px solid var(--border-hover); }
+    .pk-dot-sel    { background: var(--accent); }
+    .pk-dot-booked { background: var(--text-dim); }
+    .pk-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pk-slot {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-hover);
+      background: #fff;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pk-slot:hover:not(.booked) { border-color: var(--accent); transform: translateY(-1px); }
+    .pk-slot.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: var(--glow);
+    }
+    .pk-slot.booked {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-dim);
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .pk-hint { grid-column: 1/-1; font-size: 12.5px; color: var(--text-muted); padding: 10px 0; }
+    .pk-vehicle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pk-vehicle-pill {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-hover);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .pk-vehicle-pill span { color: var(--text-muted); font-weight: 700; font-size: 12px; }
+    .pk-vehicle-pill.active {
+      background: rgba(255,111,89,0.08);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .pk-vehicle-pill.active span { color: var(--accent); }
+    .pk-fee-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: #fff;
+      border: 1px dashed var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .pk-fee-note strong { color: var(--accent); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .login-container { grid-template-columns: 1fr; max-width: 440px; }
+      .login-brand { display: none; }
+      .login-form-panel { padding: 36px 26px; }
+      .book-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .fc-grid { grid-template-columns: 1fr; }
+      .page { padding: 20px 16px 60px; }
+      header { padding: 0 16px; }
+      nav { padding: 12px 16px; }
+      .welcome-banner { flex-direction: column; gap: 10px; text-align: center; }
+      .pk-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════ LOGIN / LANDING SCREEN ════════════════════════ -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+
+  <div class="login-container">
+    <!-- Hero panel -->
+    <div class="login-brand">
+      <div>
+        <div class="brand-logo">🎡 Fun<span>World</span></div>
+        <div class="brand-tagline">Ready for your<br>next <em>adventure?</em></div>
+        <div class="brand-sub">Book tickets, reserve parking, and check in at the gate — all from one friendly dashboard.</div>
+        <div class="feature-row">
+          <div class="feature-chip"><span class="feature-chip-icon">🎪</span>100+ attractions</div>
+          <div class="feature-chip"><span class="feature-chip-icon">🅿️</span>Easy parking</div>
+          <div class="feature-chip"><span class="feature-chip-icon">📧</span>E-ticket by email</div>
+        </div>
+      </div>
+
+      <svg class="hero-illustration" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="cloud-drift" cx="48" cy="38" r="16" fill="#fff" opacity="0.85"/>
+        <circle class="cloud-drift" cx="64" cy="32" r="20" fill="#fff" opacity="0.85"/>
+        <circle class="cloud-drift" cx="82" cy="40" r="14" fill="#fff" opacity="0.85"/>
+        <circle class="cloud-drift-2" cx="290" cy="30" r="13" fill="#fff" opacity="0.7"/>
+        <circle class="cloud-drift-2" cx="304" cy="26" r="17" fill="#fff" opacity="0.7"/>
+        <circle class="cloud-drift-2" cx="318" cy="32" r="11" fill="#fff" opacity="0.7"/>
+        <g transform="translate(180,140)">
+          <g class="ferris-wheel">
+            <circle r="68" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.95"/>
+            <g stroke="#ffffff" stroke-width="3" opacity="0.85">
+              <line x1="-68" y1="0" x2="68" y2="0"/>
+              <line x1="0" y1="-68" x2="0" y2="68"/>
+              <line x1="-48" y1="-48" x2="48" y2="48"/>
+              <line x1="-48" y1="48" x2="48" y2="-48"/>
+            </g>
+            <g fill="#FFC23C">
+              <circle cx="68" cy="0" r="9"/>
+              <circle cx="-68" cy="0" r="9"/>
+              <circle cx="0" cy="68" r="9"/>
+              <circle cx="0" cy="-68" r="9"/>
+            </g>
+            <g fill="#FF6F59">
+              <circle cx="48" cy="48" r="9"/>
+              <circle cx="-48" cy="-48" r="9"/>
+              <circle cx="48" cy="-48" r="9"/>
+              <circle cx="-48" cy="48" r="9"/>
+            </g>
+            <circle r="11" fill="#ffffff"/>
+          </g>
+          <rect x="-7" y="68" width="14" height="34" fill="#ffffff" opacity="0.85" rx="2"/>
+        </g>
+        <path d="M0,200 Q90,175 180,196 T360,190 V230 H0 Z" fill="#2BC48A" opacity="0.95"/>
+        <path d="M0,212 Q100,195 200,210 T360,205 V230 H0 Z" fill="#21B27A" opacity="0.9"/>
+      </svg>
+    </div>
+
+    <!-- Sign-in panel -->
+    <div class="login-form-panel">
+      <div class="login-title">Welcome Back</div>
+      <div class="login-subtitle">Sign in to your park management account</div>
+
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchTab('login', this)">Sign In</button>
+        <button class="login-tab" onclick="switchTab('register', this)">Register</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="form-login">
+        <div class="form-fields">
+          <div class="login-error" id="login-err">
+            <span>⚠️</span> <span id="login-err-msg">Invalid credentials. Please try again.</span>
+          </div>
+          <div class="lf-group">
+            <div class="lf-label">Email Address</div>
+            <div class="lf-input-wrap">
+              <span class="lf-icon">✉️</span>
+              <input class="lf-input" id="li-email" type="email" placeholder="admin@funworld.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="lf-group">
+            <div class="lf-label">Password</div>
+            <div class="lf-input-wrap">
+              <span class="lf-icon">🔒</span>
+              <input class="lf-input" id="li-pass" type="password" placeholder="Enter your password" autocomplete="current-password">
+            </div>
+          </div>
+          <div class="lf-forgot" onclick="">Forgot password?</div>
+          <button class="btn-login" onclick="doLogin()">
+            <span>🚀</span> Sign In to Dashboard
+          </button>
+        </div>
+        <div class="login-divider">or</div>
+        <button class="btn-demo" onclick="demoLogin()">
+          🎟️ Continue with Demo Account
+        </button>
+        <div class="login-footer-note">
+          Don't have an account? <a onclick="switchTab('register', document.querySelectorAll('.login-tab')[1])">Create one →</a>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" style="display:none">
+        <div class="form-fields">
+          <div class="lf-group">
+            <div class="lf-label">Full Name</div>
+            <div class="lf-input-wrap">
+              <span class="lf-icon">👤</span>
+              <input class="lf-input" id="reg-name" type="text" placeholder="Your full name">
+            </div>
+          </div>
+          <div class="lf-group">
+            <div class="lf-label">Email Address</div>
+            <div class="lf-input-wrap">
+              <span class="lf-icon">✉️</span>
+              <input class="lf-input" id="reg-email" type="email" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="lf-group">
+            <div class="lf-label">Password</div>
+            <div class="lf-input-wrap">
+              <span class="lf-icon">🔒</span>
+              <input class="lf-input" id="reg-pass" type="password" placeholder="Create a password">
+            </div>
+          </div>
+          <button class="btn-login" onclick="doRegister()">
+            <span>✨</span> Create Account
+          </button>
+        </div>
+        <div class="login-footer-note" style="margin-top:16px">
+          Already have an account? <a onclick="switchTab('login', document.querySelectorAll('.login-tab')[0])">Sign in →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ APP SCREEN ════════════════════════ -->
+<div id="app-screen">
+
+<header>
+  <div class="header-left">
+    <div class="logo">🎡 Fun<span>World</span></div>
+    <div class="header-badge">● Live</div>
+  </div>
+  <div class="header-right">
+    <div class="user-pill" id="user-pill">
+      <div class="user-avatar" id="user-avatar-initials">A</div>
+      <span class="user-name" id="user-display-name">Admin</span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showPage('dashboard', this)">
+    <span class="nav-icon">📊</span> Dashboard
+  </button>
+  <button class="nav-btn" onclick="showPage('book', this)">
+    <span class="nav-icon">🎟️</span> Book Ticket
+  </button>
+  <button class="nav-btn" onclick="showPage('checkin', this)">
+    <span class="nav-icon">✅</span> Check-in
+  </button>
+  <button class="nav-btn" onclick="showPage('tickets', this)">
+    <span class="nav-icon">📋</span> All Tickets
+  </button>
+  <button class="nav-btn" onclick="showPage('rides', this)">
+    <span class="nav-icon">🎢</span> Rides
+  </button>
+  <button class="nav-btn" onclick="showPage('forecast', this)">
+    <span class="nav-icon">🤖</span> AI Forecast
+  </button>
+</nav>
+
+<!-- ── DASHBOARD ── -->
+<div id="page-dashboard" class="page active">
+  <div id="welcome-banner" class="welcome-banner">
+    <div class="welcome-text">
+      <strong id="welcome-name">Good morning, Admin 👋</strong>
+      Here's what's happening at FunWorld today.
+    </div>
+    <div class="welcome-emoji">🎡</div>
+  </div>
+
+  <div class="page-title">📊 Dashboard</div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icon">🎫</span>
+      <div class="stat-val" id="s-today">—</div>
+      <div class="stat-lbl">Tickets Sold Today</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⭐</span>
+      <div class="stat-val" id="s-pop">—</div>
+      <div class="stat-lbl">Most Popular Type</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">📈 Daily Visitor Trend</div>
+    <canvas id="dash-chart" height="110"></canvas>
+  </div>
+</div>
+
+<!-- ── BOOK TICKET ── -->
+<div id="page-book" class="page">
+  <div class="page-title">🎟️ Book Your Ticket</div>
+
+  <div class="book-layout">
+    <div>
+      <div class="section-label">Select Ticket Type</div>
+      <div class="tt-grid" id="tt-grid"></div>
+
+      <div class="divider"></div>
+      <div class="section-label" style="margin-bottom:14px">Your Details</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="b-name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input id="b-email" type="email" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="b-phone" placeholder="+91 00000 00000">
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input id="b-qty" type="number" value="1" min="1">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Visit Date</label>
+          <input id="b-date" type="date" onchange="onVisitDateChange()">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <label class="pk-toggle-row">
+        <input type="checkbox" id="pk-toggle" onchange="toggleParking(this)">
+        <span>🅿️ Add parking for my vehicle</span>
+      </label>
+
+      <div class="pk-section" id="pk-section">
+        <div class="section-label" style="margin-bottom:10px">Choose a Zone</div>
+        <div class="pk-zone-tabs" id="pk-zone-tabs">
+          <button type="button" class="pk-zone-tab active" onclick="selectZone('A', this)">Zone A</button>
+          <button type="button" class="pk-zone-tab" onclick="selectZone('B', this)">Zone B</button>
+          <button type="button" class="pk-zone-tab" onclick="selectZone('C', this)">Zone C</button>
+        </div>
+
+        <div class="pk-legend">
+          <span class="pk-legend-item"><i class="pk-dot pk-dot-free"></i> Available</span>
+          <span class="pk-legend-item"><i class="pk-dot pk-dot-sel"></i> Selected</span>
+          <span class="pk-legend-item"><i class="pk-dot pk-dot-booked"></i> Taken</span>
+        </div>
+
+        <div class="pk-grid" id="pk-grid">
+          <div class="pk-hint">Pick a visit date above to see live slot availability.</div>
+        </div>
+
+        <div class="section-label" style="margin:18px 0 10px">Vehicle</div>
+        <div class="pk-vehicle-row" id="pk-vehicle-row">
+          <button type="button" class="pk-vehicle-pill" onclick="selectVehicle('Bike', this)">🏍️ Bike <span>₹20</span></button>
+          <button type="button" class="pk-vehicle-pill" onclick="selectVehicle('Car', this)">🚗 Car <span>₹50</span></button>
+          <button type="button" class="pk-vehicle-pill" onclick="selectVehicle('Bus', this)">🚌 Bus/Van <span>₹100</span></button>
+        </div>
+
+        <div class="form-group" style="margin-top:12px">
+          <label>Vehicle Number</label>
+          <input id="pk-vehicle-number" placeholder="e.g. PB10 AB 1234" style="text-transform:uppercase">
+        </div>
+
+        <div class="pk-fee-note" id="pk-fee-note">Select a slot and vehicle type to see the parking fee.</div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top:20px;width:100%;justify-content:center;padding:14px;"
+        onclick="bookTicket()">🎉 Confirm Booking</button>
+    </div>
+
+    <div id="qr-panel" class="ticket-stub">
+      <div class="qr-placeholder">
+        <div class="qr-placeholder-icon">🎫</div>
+        <div style="color:var(--text-dim);font-size:13px;line-height:1.6;text-align:center">
+          Your ticket QR code will appear here after booking
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHECK-IN ── -->
+<div id="page-checkin" class="page">
+  <div class="page-title">✅ Check-in</div>
+
+  <div class="checkin-wrap">
+    <div class="card">
+      <div class="section-label" style="margin-bottom:12px">Enter Ticket ID</div>
+      <div class="checkin-input-wrap">
+        <input id="ci-input" placeholder="e.g. 74497FBC" style="text-transform:uppercase;font-family:monospace;font-size:16px;letter-spacing:2px">
+        <button class="btn btn-primary" onclick="doCheckin()">Check In →</button>
+      </div>
+      <div id="ci-result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALL TICKETS ── -->
+<div id="page-tickets" class="page">
+  <div class="page-title">📋 All Tickets</div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Qty</th>
+            <th>Visit Date</th>
+            <th>Price</th>
+            <th>Parking</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tickets-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── RIDES ── -->
+<div id="page-rides" class="page">
+  <div class="page-title">🎢 Rides</div>
+  <div class="rides-grid" id="rides-grid"></div>
+</div>
+
+<!-- ── AI FORECAST ── -->
+<div id="page-forecast" class="page">
+  <div class="page-title">🤖 AI Crowd Forecast</div>
+
+  <div id="fc-loading" class="loading">
+    <div class="spinner"></div>
+    Analyzing booking data with AI...
+  </div>
+
+  <div id="fc-content" style="display:none">
+    <div class="ai-tip" id="fc-tip"></div>
+
+    <div class="fc-grid">
+      <div>
+        <div class="section-title">🔴 Most Crowded Days</div>
+        <div id="fc-crowded"></div>
+      </div>
+      <div>
+        <div class="section-title">🟢 Least Crowded Days</div>
+        <div id="fc-quiet"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📈 Visitor Trend</div>
+      <canvas id="fc-chart" height="120"></canvas>
+    </div>
+    <div id="fc-pattern" style="margin-top:14px;color:var(--text-muted);font-size:13px;text-align:center"></div>
+  </div>
+</div>
+
+</div><!-- /app-screen -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ════════════════════════════════════════
+// CLIPBOARD HELPER
+// ════════════════════════════════════════
+function copyTicketId(id, btnEl) {
+  const done = () => {
+    if (!btnEl) return;
+    const original = btnEl.innerHTML;
+    const isLabeled = btnEl.classList.contains('btn-outline');
+    btnEl.innerHTML = isLabeled ? '✅ Copied!' : '✓';
+    btnEl.classList.add('copied');
+    setTimeout(() => {
+      btnEl.innerHTML = original;
+      btnEl.classList.remove('copied');
+    }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id).then(done).catch(() => {
+      alert('Could not copy automatically — ticket ID: ' + id);
+    });
+  } else {
+    alert('Could not copy automatically — ticket ID: ' + id);
+  }
+}
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+const DEMO = { email: 'demo@funworld.com', password: 'demo123', name: 'Demo Admin' };
+
+let currentUser = null;
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('form-login').style.display    = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('login-err').classList.remove('show');
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-err');
+  document.getElementById('login-err-msg').textContent = msg;
+  el.classList.add('show');
+  document.querySelector('.login-form-panel').classList.add('shake');
+  setTimeout(() => document.querySelector('.login-form-panel').classList.remove('shake'), 400);
+}
+
+function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  if (!email || !pass) { showLoginError('Please fill in all fields.'); return; }
+
+  // Accept demo creds or any email+password (simulated)
+  if (email === DEMO.email && pass === DEMO.password) {
+    loginSuccess(DEMO.name);
+  } else if (email.includes('@') && pass.length >= 4) {
+    const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    loginSuccess(name);
+  } else {
+    showLoginError('Password must be at least 4 characters.');
+  }
+}
+
+function doRegister() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { alert('Please fill all fields.'); return; }
+  if (pass.length < 4) { alert('Password must be at least 4 characters.'); return; }
+  loginSuccess(name);
+}
+
+function demoLogin() {
+  document.getElementById('li-email').value = DEMO.email;
+  document.getElementById('li-pass').value  = DEMO.password;
+  setTimeout(() => loginSuccess(DEMO.name), 300);
+}
+
+function loginSuccess(name) {
+  currentUser = name;
+  document.getElementById('user-display-name').textContent = name;
+  document.getElementById('user-avatar-initials').textContent = name.charAt(0).toUpperCase();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-name').textContent = `${greeting}, ${name} 👋`;
+  const loginEl = document.getElementById('login-screen');
+  loginEl.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  loginEl.style.opacity = '0';
+  loginEl.style.transform = 'scale(1.03)';
+  setTimeout(() => {
+    loginEl.style.display = 'none';
+    document.getElementById('app-screen').classList.add('visible');
+    loadDashboard();
+    loadTicketTypes();
+  }, 500);
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app-screen').classList.remove('visible');
+  const loginEl = document.getElementById('login-screen');
+  loginEl.style.display = 'flex';
+  loginEl.style.opacity = '0';
+  loginEl.style.transform = 'scale(0.97)';
+  setTimeout(() => {
+    loginEl.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+    loginEl.style.opacity = '1';
+    loginEl.style.transform = 'scale(1)';
+  }, 20);
+  document.getElementById('li-pass').value = '';
+  document.getElementById('login-err').classList.remove('show');
+}
+
+document.getElementById('li-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('li-email').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'tickets')   loadTickets();
+  if (id === 'rides')     loadRides();
+  if (id === 'forecast')  loadForecast();
+  if (id === 'book')      loadTicketTypes();
+}
+
+// ── Chart defaults (light theme) ────────────────────────────────
+const chartDefaults = {
+  plugins: { legend: { labels: { color: '#5C7387', font: { family: 'Nunito', size: 12 } } } },
+  scales: {
+    x: { ticks: { color: '#9FB3C0', font: { size: 11 } }, grid: { color: 'rgba(15,43,61,0.05)' } },
+    y: { ticks: { color: '#9FB3C0', font: { size: 11 } }, grid: { color: 'rgba(15,43,61,0.05)' } }
+  }
+};
+
+// ── Dashboard ──────────────────────────────────────────────────
+let dashChart;
+async function loadDashboard() {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+  document.getElementById('s-today').textContent = d.today_sold;
+  document.getElementById('s-pop').textContent = d.popular_type;
+  if (dashChart) dashChart.destroy();
+  const ctx = document.getElementById('dash-chart').getContext('2d');
+  dashChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: d.daily.map(x => x.visit_date),
+      datasets: [{
+        label: 'Visitors',
+        data: d.daily.map(x => x.visitors),
+        backgroundColor: 'rgba(255,111,89,0.65)',
+        borderColor: '#FF6F59',
+        borderWidth: 0,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: { ...chartDefaults }
+  });
+}
+
+// ── Ticket Types ───────────────────────────────────────────────
+let selectedType = null;
+async function loadTicketTypes() {
+  const r = await fetch('/api/ticket-types');
+  const types = await r.json();
+  const grid = document.getElementById('tt-grid');
+  grid.innerHTML = types.map(t => `
+    <div class="tt-card" onclick="selectType('${t.name}', this)">
+      <span class="tt-icon">${t.icon}</span>
+      <div class="tt-name">${t.name}</div>
+      <div class="tt-price">₹${t.price}</div>
+    </div>`).join('');
+  document.getElementById('b-date').min = new Date().toISOString().split('T')[0];
+}
+function selectType(name, el) {
+  selectedType = name;
+  document.querySelectorAll('.tt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── Parking add-on ───────────────────────────────────────────────
+const PK_FEES = { Bike: 20, Car: 50, Bus: 100 };
+let pkEnabled = false;
+let pkZone = 'A';
+let pkSlot = null;
+let pkVehicle = null;
+
+function toggleParking(cb) {
+  pkEnabled = cb.checked;
+  document.getElementById('pk-section').style.display = pkEnabled ? 'block' : 'none';
+  if (pkEnabled) loadParkingAvailability();
+}
+
+function onVisitDateChange() {
+  if (pkEnabled) loadParkingAvailability();
+}
+
+function selectZone(zone, btn) {
+  pkZone = zone;
+  pkSlot = null;
+  document.querySelectorAll('.pk-zone-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadParkingAvailability();
+}
+
+async function loadParkingAvailability() {
+  const date = document.getElementById('b-date').value;
+  const grid = document.getElementById('pk-grid');
+  if (!date) {
+    grid.innerHTML = '<div class="pk-hint">Pick a visit date above to see live slot availability.</div>';
+    return;
+  }
+  grid.innerHTML = '<div class="pk-hint">Loading slots…</div>';
+  try {
+    const r = await fetch(`/api/parking/availability?date=${date}&zone=${pkZone}`);
+    const d = await r.json();
+    renderParkingGrid(d.total_slots || 24, d.booked || []);
+  } catch (e) {
+    grid.innerHTML = '<div class="pk-hint">Could not load slot availability right now.</div>';
+  }
+}
+
+function renderParkingGrid(total, booked) {
+  const grid = document.getElementById('pk-grid');
+  let html = '';
+  for (let n = 1; n <= total; n++) {
+    const isBooked = booked.includes(n);
+    const isSelected = pkSlot === n;
+    html += `<button type="button" class="pk-slot ${isBooked ? 'booked' : ''} ${isSelected ? 'selected' : ''}"
+              ${isBooked ? 'disabled' : ''} onclick="selectSlot(${n}, this)">${n}</button>`;
+  }
+  grid.innerHTML = html;
+  updateFeeNote();
+}
+
+function selectSlot(n, el) {
+  if (el.disabled) return;
+  pkSlot = n;
+  document.querySelectorAll('.pk-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  updateFeeNote();
+}
+
+function selectVehicle(type, btn) {
+  pkVehicle = type;
+  document.querySelectorAll('.pk-vehicle-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateFeeNote();
+}
+
+function updateFeeNote() {
+  const note = document.getElementById('pk-fee-note');
+  if (pkSlot && pkVehicle) {
+    note.innerHTML = `🅿️ Zone ${pkZone} · Slot ${pkSlot} · ${pkVehicle} — <strong>₹${PK_FEES[pkVehicle]}</strong> will be added to your total.`;
+  } else {
+    note.textContent = 'Select a slot and vehicle type to see the parking fee.';
+  }
+}
+
+function resetParkingSelection() {
+  pkEnabled = false; pkSlot = null; pkVehicle = null; pkZone = 'A';
+  document.getElementById('pk-toggle').checked = false;
+  document.getElementById('pk-section').style.display = 'none';
+  document.querySelectorAll('.pk-vehicle-pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pk-zone-tab').forEach((b, i) => b.classList.toggle('active', i === 0));
+  document.getElementById('pk-vehicle-number').value = '';
+  document.getElementById('pk-fee-note').textContent = 'Select a slot and vehicle type to see the parking fee.';
+  document.getElementById('pk-grid').innerHTML = '<div class="pk-hint">Pick a visit date above to see live slot availability.</div>';
+}
+
+// ── Book ───────────────────────────────────────────────────────
+async function bookTicket() {
+  if (!selectedType) { alert('Please select a ticket type'); return; }
+  const body = {
+    name:        document.getElementById('b-name').value,
+    email:       document.getElementById('b-email').value,
+    phone:       document.getElementById('b-phone').value,
+    ticket_type: selectedType,
+    quantity:    document.getElementById('b-qty').value,
+    visit_date:  document.getElementById('b-date').value
+  };
+  if (!body.name || !body.email || !body.visit_date) {
+    alert('Please fill name, email and visit date'); return;
+  }
+
+  if (pkEnabled) {
+    const vehicleNumber = document.getElementById('pk-vehicle-number').value.trim();
+    if (!pkSlot || !pkVehicle || !vehicleNumber) {
+      alert('Please pick a parking slot, vehicle type and vehicle number — or untick "Add parking".');
+      return;
+    }
+    body.parking = {
+      zone: pkZone, slot_number: pkSlot,
+      vehicle_type: pkVehicle, vehicle_number: vehicleNumber.toUpperCase()
+    };
+  }
+
+  const r = await fetch('/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const d = await r.json();
+
+  if (!d.success) {
+    alert(d.message || 'Booking failed — please try again.');
+    if (pkEnabled) loadParkingAvailability();
+    return;
+  }
+
+  const parkingLine = body.parking
+    ? `<div class="pk-ticket-line">🅿️ Zone ${body.parking.zone} · Slot ${body.parking.slot_number} · ${body.parking.vehicle_type}</div>`
+    : '';
+  const emailLine = d.email_sent
+    ? `<div class="email-status email-sent">📧 Confirmation emailed to ${body.email}</div>`
+    : `<div class="email-status email-skip">✉️ Email not sent — ask your admin to configure SMTP</div>`;
+
+  document.getElementById('qr-panel').innerHTML = `
+    <div class="confirmed-badge">✅ Booking Confirmed</div>
+    <img src="${d.qr_code}" alt="QR Code">
+    <div style="color:var(--text-dim);font-size:11px;margin:6px 0 4px;text-transform:uppercase;letter-spacing:1px">Ticket ID</div>
+    <div class="ticket-id-box">${d.ticket_id}</div>
+    <button class="btn btn-outline" style="margin:8px 0 4px" onclick="copyTicketId('${d.ticket_id}', this)">
+      <span class="copy-label">📋 Copy Ticket ID</span>
+    </button>
+    <div style="font-size:12px;color:var(--text-muted);margin:10px 0 4px;line-height:1.5">
+      Show this QR code at the park entrance
+    </div>
+    ${parkingLine}
+    <div style="font-size:18px;font-family:'Baloo 2',cursive;color:var(--accent);margin:10px 0 14px;font-weight:800">
+      ₹${d.total_price}
+    </div>
+    ${emailLine}
+    <button class="btn btn-primary" style="margin-top:14px" onclick="window.print()">🖨️ Print / Save</button>`;
+
+  resetParkingSelection();
+}
+
+// ── Check-in ───────────────────────────────────────────────────
+async function doCheckin() {
+  const tid = document.getElementById('ci-input').value.trim();
+  if (!tid) { alert('Enter ticket ID'); return; }
+  const r = await fetch('/api/checkin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticket_id: tid })
+  });
+  const d = await r.json();
+  const el = document.getElementById('ci-result');
+  if (d.success) {
+    el.innerHTML = `<div class="ci-success">
+      ✅ Checked In Successfully!<br>
+      <span style="font-weight:600;font-size:13px;color:#1E9C6E">${d.ticket.name} — ${d.ticket.ticket_type}</span><br>
+      <span class="ticket-mono">${d.ticket.id}</span><button class="copy-btn" onclick="copyTicketId('${d.ticket.id}', this)" title="Copy ticket ID">📋</button>
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="ci-error">❌ ${d.message}</div>`;
+  }
+}
+
+// ── Tickets Table ──────────────────────────────────────────────
+async function loadTickets() {
+  const r = await fetch('/api/tickets');
+  const rows = await r.json();
+  document.getElementById('tickets-tbody').innerHTML = rows.map(t => `
+    <tr>
+      <td><span class="ticket-mono">${t.id}</span><button class="copy-btn" onclick="copyTicketId('${t.id}', this)" title="Copy ticket ID">📋</button></td>
+      <td style="font-weight:700">${t.name}</td>
+      <td>${t.ticket_type}</td>
+      <td>${t.quantity}</td>
+      <td style="color:var(--text-muted)">${t.visit_date || '—'}</td>
+      <td style="font-weight:800;color:var(--accent)">₹${t.total_price}</td>
+      <td style="color:var(--text-muted)">${t.parking_zone ? `${t.parking_zone}-${t.parking_slot_number} · ${t.vehicle_type}` : '—'}</td>
+      <td><span class="badge ${t.checked_in ? 'badge-green' : 'badge-yellow'}">
+        ${t.checked_in ? '✓ Checked In' : '● Active'}</span></td>
+    </tr>`).join('');
+}
+
+// ── Rides ──────────────────────────────────────────────────────
+async function loadRides() {
+  const r = await fetch('/api/rides');
+  const rides = await r.json();
+  document.getElementById('rides-grid').innerHTML = rides.map(ride => `
+    <div class="ride-card">
+      <div class="ride-header">
+        <div class="ride-name">${ride.name}</div>
+        <span class="badge ${ride.status === 'open' ? 'badge-green' : 'badge-red'}">
+          ${ride.status === 'open' ? '● Open' : '✕ Closed'}
+        </span>
+      </div>
+      <div class="ride-meta">${ride.category} · ${ride.thrill_level}</div>
+      <div class="ride-desc">${ride.description}</div>
+      <div class="ride-footer">
+        <span>⏱ ${ride.wait_time} min wait</span>
+        <span>📏 ${ride.min_height ? ride.min_height + 'cm+' : 'Any height'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── AI Forecast ────────────────────────────────────────────────
+let fcChart;
+async function loadForecast() {
+  document.getElementById('fc-loading').style.display = 'flex';
+  document.getElementById('fc-content').style.display = 'none';
+  try {
+    const r = await fetch('/api/forecast');
+    const d = await r.json();
+    document.getElementById('fc-tip').innerHTML = '💡 <strong>AI Insight:</strong> ' + d.tip;
+
+    const crowdedColors = ['#D6553F', '#E07A30', '#E0A02E'];
+    document.getElementById('fc-crowded').innerHTML = (d.crowded || []).map((c, i) => `
+      <div class="fc-card" style="border-left-color:${crowdedColors[i] || '#FF6F59'}">
+        <div class="fc-date">${c.date}</div>
+        <div class="fc-visitors">${c.visitors}</div>
+        <div class="fc-label" style="background:rgba(214,85,63,.12);color:#B5402C">${c.label}</div>
+        <div class="fc-reason">${c.reason}</div>
+      </div>`).join('');
+
+    const quietColors = ['#1E9C6E', '#1781A6', '#3D8F4A'];
+    document.getElementById('fc-quiet').innerHTML = (d.quiet || []).map((c, i) => `
+      <div class="fc-card quiet" style="border-left-color:${quietColors[i] || '#2BC48A'}">
+        <div class="fc-date">${c.date}</div>
+        <div class="fc-visitors">${c.visitors}</div>
+        <div class="fc-label" style="background:rgba(43,196,138,.13);color:#1E9C6E">${c.label}</div>
+        <div class="fc-reason">${c.reason}</div>
+      </div>`).join('');
+
+    document.getElementById('fc-pattern').textContent = '📊 ' + (d.weekly_pattern || '');
+
+    if (fcChart) fcChart.destroy();
+    const ctx = document.getElementById('fc-chart').getContext('2d');
+    fcChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: (d.raw || []).map(x => x.visit_date),
+        datasets: [{
+          label: 'Visitors per Day',
+          data: (d.raw || []).map(x => x.visitors),
+          borderColor: '#FF6F59',
+          backgroundColor: 'rgba(255,111,89,0.12)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#FFC23C',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: { ...chartDefaults }
+    });
+
+    document.getElementById('fc-loading').style.display = 'none';
+    document.getElementById('fc-content').style.display = 'block';
+  } catch (e) {
+    document.getElementById('fc-loading').innerHTML = `
+      <div style="color:var(--accent)">⚠ Error loading forecast: ${e.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
